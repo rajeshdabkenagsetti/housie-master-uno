@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <title>TambolaMaster Pro</title>
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="description" content="Calculate booklet prices and distribute prizes for your Housie/Tambola event!">
+    <link rel="manifest" id="app-manifest">
+    <!-- Chart.js CDN (free) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FFC107;
+            --danger-color: #F44336;
+            --success-color: #4CAF50;
+            --text-color: #333;
+            --bg-color: #f4f4f9;
+            --card-bg: white;
+            --border-radius: 16px;
+            --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --input-padding: 12px 16px;
+            --button-padding: 14px 20px;
+            --section-padding: 16px;
+            --font-size-normal: 16px;
+            --font-size-small: 14px;
+            --font-size-large: 18px;
+        }
+
+        .dark-mode {
+            --text-color: #ffffff;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 12px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            font-size: var(--font-size-normal);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 16px;
+        }
+
+        #eventLogo {
+            max-height: 80px;
+            display: block;
+            margin: 0 auto 8px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin: 8px 0;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-top: 0;
+            color: var(--text-color);
+        }
+
+        h3 {
+            font-size: 18px;
+            margin: 12px 0 8px;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 12px;
+            background-color: #ecf0f1;
+            border-radius: var(--border-radius);
+            margin: 12px 0;
+            transition: background-color 0.3s;
+        }
+
+        .dark-mode nav {
+            background-color: #333333;
+        }
+
+        nav button {
+            padding: var(--button-padding);
+            border: none;
+            background-color: var(--secondary-color);
+            color: white;
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: background-color 0.3s;
+            font-size: var(--font-size-normal);
+            flex: 1 0 calc(50% - 8px);
+            min-width: 0;
+            margin: 4px;
+        }
+
+        nav button:hover { 
+            background-color: #1976D2; 
+        }
+
+        section {
+            margin: 16px 0;
+            padding: var(--section-padding);
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: background-color 0.3s;
+        }
+
+        input, select {
+            padding: var(--input-padding);
+            margin: 8px 0;
+            border-radius: var(--border-radius);
+            border: 1px solid #ccc;
+            transition: border-color 0.3s;
+            font-size: var(--font-size-normal);
+            width: 100%;
+        }
+
+        input:focus { 
+            border-color: var(--secondary-color); 
+            outline: none; 
+        }
+
+        button { 
+            background-color: var(--secondary-color); 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            padding: var(--button-padding);
+            border-radius: var(--border-radius);
+            font-size: var(--font-size-normal);
+            margin: 6px 0;
+            width: 100%;
+        }
+
+        button:hover { 
+            background-color: #1976D2; 
+        }
+
+        .icon { 
+            font-size: 1.1em; 
+            margin-right: 6px; 
+        }
+
+        .gain { 
+            color: green; 
+            font-weight: bold; 
+        }
+
+        .loss { 
+            color: red; 
+            font-weight: bold; 
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 10px; 
+            font-size: var(--font-size-small);
+        }
+
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 8px; 
+            text-align: left; 
+        }
+
+        th { 
+            background-color: var(--secondary-color); 
+            color: white; 
+        }
+
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top:0; 
+            left:0; 
+            width:100%; 
+            height:100%; 
+            background: rgba(0,0,0,0.5); 
+            justify-content:center; 
+            align-items:center; 
+            z-index:1000;
+            padding: 16px;
+        }
+
+        .modal-content { 
+            background-color: var(--card-bg); 
+            padding: 20px; 
+            border-radius: var(--border-radius); 
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh; 
+            overflow:auto; 
+        }
+
+        .round-toggle { 
+            background-color: var(--accent-color); 
+            color:#000; 
+            border-radius:var(--border-radius); 
+            margin:8px 0; 
+            padding:12px 16px; 
+            width: 100%;
+            text-align: left;
+        }
+
+        .accept-btn { 
+            background-color: var(--success-color); 
+        }
+
+        .accept-btn:hover { 
+            background-color: #388E3C; 
+        }
+
+        .reject-btn { 
+            background-color: var(--danger-color); 
+        }
+
+        .reject-btn:hover { 
+            background-color: #D32F2F; 
+        }
+
+        .export-btn { 
+            background-color: #9C27B0; 
+        }
+
+        .export-btn:hover { 
+            background-color: #7B1FA2; 
+        }
+
+        .pwa-install-btn { 
+            background-color: #FF9800; 
+        }
+
+        .pwa-install-btn:hover { 
+            background-color: #F57C00; 
+        }
+
+        .online-status { 
+            position: fixed; 
+            bottom: 10px; 
+            right: 10px; 
+            padding: 8px 12px; 
+            border-radius: var(--border-radius); 
+            font-size: var(--font-size-small); 
+            z-index: 100; 
+        }
+
+        .online { 
+            background-color: var(--success-color); 
+            color: white; 
+        }
+
+        .offline { 
+            background-color: var(--danger-color); 
+            color: white; 
+        }
+
+        .warning { 
+            background-color: #FFF8E1; 
+            border: 1px solid #FFECB3; 
+            padding: 12px; 
+            border-radius: 10px; 
+            margin-top: 10px; 
+            font-size: var(--font-size-small);
+        }
+
+        .dark-mode .warning {
+            background-color: #5a4f00;
+            border-color: #7a6a00;
+            color: #fff;
+        }
+
+        .suggestion { 
+            margin-top:8px; 
+            font-size: var(--font-size-small); 
+        }
+
+        .small { 
+            font-size: var(--font-size-small); 
+            color: #555; 
+        }
+
+        .dark-mode .small {
+            color: #ccc;
+        }
+
+        .grid { 
+            display:grid; 
+            grid-template-columns: 1fr; 
+            gap: 16px; 
+            align-items: start; 
+        }
+
+        .error { 
+            color: #D32F2F; 
+            font-size: var(--font-size-small); 
+            margin-top: 4px; 
+        }
+
+        .input-error { 
+            border-color: #D32F2F; 
+        }
+
+        .attempts-warning { 
+            color: #F57C00; 
+            margin-top: 8px; 
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .financial-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .financial-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .gst-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: var(--border-radius);
+            background-color: #f9f9f9;
+        }
+
+        .dark-mode .gst-item {
+            background-color: #2a2a2a;
+        }
+
+        .gst-checkbox {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .gst-details {
+            flex-grow: 1;
+        }
+
+        .gst-amount-input {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .gst-applicable {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .gst-not-applicable {
+            border-left: 4px solid #9E9E9E;
+        }
+
+        .gst-status {
+            font-size: var(--font-size-small);
+            margin-top: 4px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .gst-applied {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .dark-mode .gst-applied {
+            background-color: #1B5E20;
+            color: #E8F5E9;
+        }
+
+        .gst-not-applied {
+            background-color: #F5F5F5;
+            color: #616161;
+        }
+
+        .dark-mode .gst-not-applied {
+            background-color: #424242;
+            color: #F5F5F5;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .financial-cards {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .financial-card {
+                flex: 1;
+                min-width: 200px;
+            }
+            
+            nav button {
+                flex: 1 0 calc(33.333% - 8px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            
+            header {
+                padding: 12px;
+            }
+            
+            section {
+                padding: 12px;
+            }
+            
+            nav button {
+                flex: 1 0 100%;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .button-group button {
+                width: 100%;
+            }
+        }
+
+        canvas { 
+            max-width:100%; 
+            height: 240px; 
+        }
+    </style>
+</head>
+<body>
+    <div id="onlineStatus" class="online-status online" style="display:none;">Online</div>
+
+    <header>
+        <img id="eventLogo" src="" alt="Event Logo" style="display:none;">
+        <h1>TambolaMaster Pro</h1>
+        <p>Enhanced</p>
+        <p>Calculate booklet prices and distribute prizes for your Housie/Tambola event!</p>
+    </header>
+
+    <nav>
+        <button aria-label="Toggle dark mode" onclick="toggleDarkMode()">Dark Mode</button>
+        <button onclick="authSection('admin')">Admin</button>
+        <button onclick="showExportOptions()">Export</button>
+        <button onclick="resetAll()">Reset</button>
+        <button onclick="authSection('finance')">Finance</button>
+        <button id="installButton" class="pwa-install-btn" style="display:none;">Install App</button>
+        <button onclick="openModal('simulatorModal')" title="Experiment with prize splits">Simulator</button>
+    </nav>
+
+    <section id="adminSettings" style="display:none;">
+        <h2>Admin Settings</h2>
+        <div class="form-group">
+            <label>Upload Event Logo:</label>
+            <input type="file" id="logoUpload" accept="image/*">
+        </div>
+        
+        <div class="form-group">
+            <h3>Game Structure</h3>
+            <label>Number of Regular Rounds:</label>
+            <input type="number" id="regularRounds" min="0" value="8">
+            <label>Number of Bingo Rounds:</label>
+            <input type="number" id="bingoRounds" min="0" value="2">
+            <label>Regular Round Non-House Percentage (%):</label>
+            <input type="number" id="nonHousePercentage" min="0" max="100" value="40">
+            <label>Number of Part Games per Regular Round:</label>
+            <input type="number" id="partGames" min="0" value="2">
+            <label>Number of Sheet Prizes per Regular Round:</label>
+            <input type="number" id="sheetPrizes" min="0" value="2">
+            <label>Number of Houses per Regular Round:</label>
+            <input type="number" id="housesRegular" min="0" value="3">
+            <label>Number of Houses per Bingo Round:</label>
+            <input type="number" id="housesBingo" min="0" value="4">
+        </div>
+
+        <div class="form-group">
+            <h3>GST Configuration</h3>
+            <p class="small">Select which components GST applies to and enter the amounts:</p>
+            
+            <div class="gst-item gst-applicable">
+                <input type="checkbox" id="gstCallerFee" class="gst-checkbox" onchange="toggleGstItem('gstCallerFee')">
+                <div class="gst-details">
+                    <label for="gstCallerFee">Caller Fee</label>
+                    <div class="gst-status gst-applied">GST 18% applies on caller/MC charges</div>
+                    <input type="number" id="gstCallerFeeAmount" class="gst-amount-input" min="0" placeholder="Enter caller fee amount" onchange="updateGstCalculations()">
+                </div>
+            </div>
+            
+            <div class="gst-item gst-applicable">
+                <input type="checkbox" id="gstAdminCharges" class="gst-checkbox" onchange="toggleGstItem('gstAdminCharges')">
+                <div class="gst-details">
+                    <label for="gstAdminCharges">Admin / Platform Charges</label>
+                    <div class="gst-status gst-applied">GST 18% applies on admin/platform charges</div>
+                    <input type="number" id="gstAdminChargesAmount" class="gst-amount-input" min="0" placeholder="Enter admin/platform charges" onchange="updateGstCalculations()">
+                </div>
+            </div>
+            
+            <div class="gst-item gst-applicable">
+                <input type="checkbox" id="gstClubCommission" class="gst-checkbox" onchange="toggleGstItem('gstClubCommission')">
+                <div class="gst-details">
+                    <label for="gstClubCommission">Club Commission</label>
+                    <div class="gst-status gst-applied">GST 18% applies if club retains commission</div>
+                    <input type="number" id="gstClubCommissionAmount" class="gst-amount-input" min="0" placeholder="Enter commission amount" onchange="updateGstCalculations()">
+                </div>
+            </div>
+            
+            <div class="gst-item gst-applicable">
+                <input type="checkbox" id="gstSponsorship" class="gst-checkbox" onchange="toggleGstItem('gstSponsorship')">
+                <div class="gst-details">
+                    <label for="gstSponsorship">Sponsorship / Ads</label>
+                    <div class="gst-status gst-applied">GST 18% applies on sponsorship/ad revenue</div>
+                    <input type="number" id="gstSponsorshipAmount" class="gst-amount-input" min="0" placeholder="Enter sponsorship/ad amount" onchange="updateGstCalculations()">
+                </div>
+            </div>
+            
+            <div class="gst-item gst-not-applicable">
+                <input type="checkbox" id="gstTicketSales" class="gst-checkbox" checked disabled>
+                <div class="gst-details">
+                    <label for="gstTicketSales">Ticket Sale Collections (Prize Pool)</label>
+                    <div class="gst-status gst-not-applied">No GST (money collected to distribute as prizes)</div>
+                </div>
+            </div>
+            
+            <div class="gst-item gst-not-applicable">
+                <input type="checkbox" id="gstPrizeDistribution" class="gst-checkbox" checked disabled>
+                <div class="gst-details">
+                    <label for="gstPrizeDistribution">Prize Distribution</label>
+                    <div class="gst-status gst-not-applied">No GST (winnings given to players)</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <h4>GST Summary</h4>
+                <div id="gstSummary">
+                    <p class="small">Total GST Amount: ₹<span id="totalGstAmount">0</span></p>
+                    <p class="small">GST applies to: <span id="gstAppliedTo">None selected</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Admin Password (change):</label>
+            <input id="adminPassword" type="password" placeholder="leave blank to keep existing">
+        </div>
+
+        <button onclick="saveSettings()">Save Settings</button>
+    </section>
+
+    <section id="bookletPricing">
+        <h2>Booklet Pricing</h2>
+        <div class="grid">
+            <div>
+                <div class="form-group">
+                    <label>Total Prize Money to Distribute (₹):</label>
+                    <input type="number" id="totalPrizeMoney" min="0">
+                </div>
+                <button onclick="calculateSuggestedPrice()">Calculate Suggested Price</button>
+                <div class="form-group">
+                    <label>Suggested Booklet Price (₹):</label>
+                    <input type="number" id="suggestedBookletPrice" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Suggested Number of Booklets:</label>
+                    <input type="number" id="suggestedBooklets" readonly>
+                </div>
+            </div>
+
+            <div>
+                <div class="form-group">
+                    <label>Actual Booklet Price (₹):</label>
+                    <input type="number" id="actualBookletPrice" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Actual Booklets Sold:</label>
+                    <input type="number" id="actualBookletsSold" min="0" value="0">
+                </div>
+                <div class="button-group">
+                    <button class="accept-btn" onclick="acceptSuggestedPrice()">Accept Suggested</button>
+                    <button class="reject-btn" onclick="rejectSuggestedPrice()">Reject Suggested</button>
+                </div>
+                <button onclick="autoPopulateRounds()">Auto-Populate All Rounds</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="regularRoundDistribution">
+        <h2>Regular Round Prize Distribution</h2>
+        <div id="regularRoundsContainer"></div>
+    </section>
+
+    <section id="bingoRoundDistribution">
+        <h2>Bingo Prize Distribution</h2>
+        <div id="bingoRoundsContainer"></div>
+    </section>
+
+    <section id="financialSummary" style="display:none;">
+        <h2>Financial Summary & Insights</h2>
+
+        <div class="financial-cards">
+            <div class="financial-card">
+                <span class="icon">💰</span>
+                <strong>Revenue Collected</strong><br>
+                ₹<span id="revenueCollected">0</span><br>
+                Actual Booklets: <span id="actualBooklets">0</span>
+            </div>
+
+            <div class="financial-card">
+                <span class="icon">💸</span>
+                <strong>Total Distributed</strong><br>
+                ₹<span id="totalDistributed">0</span><br>
+                Total Prize Money
+            </div>
+
+            <div class="financial-card">
+                <span class="icon">💲</span>
+                <strong>Booklet Price</strong><br>
+                ₹<span id="bookletPrice">0</span> (Target: ₹<span id="targetBookletPrice">0</span>)
+            </div>
+
+            <div class="financial-card">
+                <span class="icon">📚</span>
+                <strong>Booklets</strong><br>
+                Actual: <span id="actualBookletsCount">0</span><br>
+                Target: <span id="targetBooklets">0</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="small">Total GST Amount: ₹<span id="gstAmount">0</span></div>
+        </div>
+
+        <div id="overallWarnings" class="form-group"></div>
+
+        <div class="grid">
+            <div>
+                <h3>Booklets: Sold vs Expected</h3>
+                <canvas id="bookletsBar"></canvas>
+            </div>
+            <div>
+                <h3>Revenue vs Distributed</h3>
+                <canvas id="revenueDonut"></canvas>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <h3>Gain / Loss Trends Across Rounds</h3>
+            <canvas id="gainLossLine"></canvas>
+        </div>
+
+        <div class="form-group">
+            <h3>Break-even Calculator</h3>
+            <div class="form-group">
+                <label>If you sell booklets at ₹</label>
+                <input type="number" id="beBookletPrice" min="0" value="0">
+            </div>
+            <button onclick="calcBreakEven()">Calculate</button>
+            <div class="small" id="breakEvenResult"></div>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table>
+                <tr><th>Description</th><th>Amount</th><th>Description</th><th>Amount</th></tr>
+                <tr><td>Number of Regular Rounds</td><td id="numRegularRounds">8</td><td>Total Regular Rounds Prizes (₹)</td><td id="totalRegularPrizes">0</td></tr>
+                <tr><td>Number of Bingo Rounds</td><td id="numBingoRounds">2</td><td>Total Bingo Rounds Prizes (₹)</td><td id="totalBingoPrizes">0</td></tr>
+                <tr><td>Total GST Amount (₹)</td><td id="totalGstAmountDisplay">0</td><td>Total Gain/Loss for Regular Rounds (₹)</td><td id="regularGainLoss">0</td></tr>
+                <tr><td>GST Applied To</td><td id="gstAppliedToDisplay">None</td><td>Total Gain/Loss for Bingo Rounds (₹)</td><td id="bingoGainLoss">0</td></tr>
+                <tr><td>Decided Prize Money (₹)</td><td id="decidedPrizeMoney">0</td><td>Expected Revenue (Target) (₹)</td><td id="expectedRevenue">0</td></tr>
+                <tr><td>Actual Revenue (₹)</td><td id="actualRevenue">0</td><td>Net Profit/Loss (₹)</td><td id="netProfitLoss">0</td></tr>
+            </table>
+        </div>
+    </section>
+
+    <!-- Override Modal -->
+    <div id="overrideModal" class="modal">
+        <div class="modal-content">
+            <h2 id="overrideTitle">Override Amount</h2>
+            <p id="overrideMessage">Please key in the override amount.</p>
+            <input type="number" id="overrideAmount" min="0">
+            <div class="button-group">
+                <button onclick="submitOverride()">Submit</button>
+                <button onclick="closeModal('overrideModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <h2>Enter Password</h2>
+            <p>Please enter the password to access this section.</p>
+            <input type="password" id="passwordInput">
+            <div id="passwordAttemptsWarning" class="attempts-warning" style="display:none;"></div>
+            <div class="button-group">
+                <button onclick="submitPassword()">Submit</button>
+                <button onclick="closeModal('passwordModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <h2>Export Report</h2>
+            <p>Select export format:</p>
+            <div class="button-group">
+                <button class="export-btn" onclick="exportAsHTML()">HTML Report</button>
+                <button class="export-btn" onclick="exportAsText()">Text File</button>
+            </div>
+            <div class="button-group">
+                <button onclick="closeModal('exportModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simulator Modal -->
+    <div id="simulatorModal" class="modal">
+        <div class="modal-content">
+            <h2>Prize Distribution Simulator</h2>
+            <p class="small">Adjust the percentage split for a regular round and preview totals. Apply to all regular rounds if satisfied.</p>
+
+            <div class="form-group">
+                <label>Part games total % (both combined):</label>
+                <input type="number" id="simPartPct" min="0" max="100" value="20">
+                <label>Sheet prizes total % (both combined):</label>
+                <input type="number" id="simSheetPct" min="0" max="100" value="20">
+                <label>House 1 %:</label>
+                <input type="number" id="simHouse1" min="0" max="100" value="30">
+                <label>House 2 %:</label>
+                <input type="number" id="simHouse2" min="0" max="100" value="18">
+                <label>House 3 %:</label>
+                <input type="number" id="simHouse3" min="0" max="100" value="12">
+            </div>
+
+            <div class="form-group">
+                <label>Round Amount For Simulation (₹):</label>
+                <input type="number" id="simRoundAmount" min="0" value="1000">
+            </div>
+            
+            <div class="button-group">
+                <button onclick="runSimulation()">Preview</button>
+                <button onclick="applySimulation()">Apply to All Rounds</button>
+            </div>
+
+            <div id="simResult" class="form-group"></div>
+
+            <div class="button-group">
+                <button onclick="closeModal('simulatorModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Modal -->
+    <div id="welcomeModal" class="modal" style="display:flex;">
+        <div class="modal-content">
+            <h2>Welcome to TambolaMaster Pro!</h2>
+            <div>
+                <p>How to use this tool:</p>
+                <ul>
+                    <li>Admin Settings - Configure your event parameters first</li>
+                    <li>Booklet Pricing - Set up your booklet pricing strategy</li>
+                    <li>Round Prize Distribution - Distribute prizes across rounds</li>
+                    <li>Financial Summary - Review your financial overview</li>
+                </ul>
+                <p>Important: Both Admin and Finance sections are protected with a password.</p>
+                <p>This app works offline! You can install it on your device.</p>
+            </div>
+            <button onclick="closeModal('welcomeModal')">Got It!</button>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------
+        // PWA Manifest
+        // ---------------------------
+        const manifest = {
+            "name": "TambolaMaster Pro",
+            "short_name": "TambolaPro",
+            "description": "Calculate booklet prices and distribute prizes for your Housie/Tambola event!",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#ffffff",
+            "theme_color": "#4CAF50",
+            "icons": [
+                {"src":"./icon.png","sizes":"192x192","type":"image/png"},
+                {"src":"./icon-512.png","sizes":"512x512","type":"image/png"}
+            ],
+            "categories":["business","productivity"]
+        };
+        const manifestJson = JSON.stringify(manifest);
+        const manifestBlob = new Blob([manifestJson], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.getElementById('app-manifest').setAttribute('href', manifestURL);
+
+        // ---------------------------
+        // App State
+        // ---------------------------
+        let regularRounds = 8;
+        let bingoRounds = 2;
+        let totalPrizeMoney = 0;
+        let suggestedBookletPrice = 0;
+        let suggestedBooklets = 0;
+        let actualBookletPrice = 0;
+        let actualBookletsSold = 0;
+        let currentAuth = '';
+        let currentOverride = { type:'', inputId:'', suggested:0, diffId:'', statusId:'', roundId:'' };
+        let deferredPrompt;
+        
+        // GST Configuration
+        let gstConfig = {
+            callerFee: { enabled: false, amount: 0 },
+            adminCharges: { enabled: false, amount: 0 },
+            clubCommission: { enabled: false, amount: 0 },
+            sponsorship: { enabled: false, amount: 0 }
+        };
+        
+        // Security enhancements
+        let adminPasswordHash = 'dGFtYm9sYTEyMw=='; // Base64 encoded 'tambola123'
+        let passwordAttempts = 0;
+        const maxPasswordAttempts = 5;
+        let passwordLockoutTime = 0;
+        
+        // distribution template used by renderRounds & simulator
+        let distributionTemplate = {
+            // percentages summing to 100 for a regular round
+            partTotalPct: 20, // both part games combined
+            sheetTotalPct: 20, // both sheets combined
+            house1Pct: 30,
+            house2Pct: 18,
+            house3Pct: 12
+        };
+
+        // Chart instances
+        let bookletsBarChart = null;
+        let revenueDonutChart = null;
+        let gainLossLineChart = null;
+
+        // ---------------------------
+        // PWA install handling
+        // ---------------------------
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installButton').style.display = 'block';
+        });
+
+        document.getElementById('installButton').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    document.getElementById('installButton').style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+
+        // Online/Offline detection
+        window.addEventListener('online', () => {
+            document.getElementById('onlineStatus').textContent = 'Online';
+            document.getElementById('onlineStatus').className = 'online-status online';
+            setTimeout(()=>{ document.getElementById('onlineStatus').style.display='none'; }, 3000);
+        });
+        window.addEventListener('offline', () => {
+            document.getElementById('onlineStatus').textContent = 'Offline';
+            document.getElementById('onlineStatus').className = 'online-status offline';
+            document.getElementById('onlineStatus').style.display = 'block';
+        });
+        if (!navigator.onLine) {
+            document.getElementById('onlineStatus').textContent = 'Offline';
+            document.getElementById('onlineStatus').className = 'online-status offline';
+            document.getElementById('onlineStatus').style.display = 'block';
+        }
+
+        // register basic service worker if present
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', ()=>{
+                navigator.serviceWorker.register('./sw.js').then(reg => console.log('SW registered', reg)).catch(err=>console.log('SW reg failed', err));
+            });
+        }
+
+        // ---------------------------
+        // helpers
+        // ---------------------------
+        function openModal(id){ document.getElementById(id).style.display='flex'; }
+        function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+        document.getElementById('logoUpload').addEventListener('change', function(e){
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const logo = document.getElementById('eventLogo');
+                logo.src = ev.target.result;
+                logo.style.display = 'block';
+                // Save to localStorage
+                saveToLocalStorage();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function toggleDarkMode(){ 
+            document.body.classList.toggle('dark-mode');
+            // Save preference to localStorage
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        function authSection(section){
+            // Check if user is locked out
+            if (passwordLockoutTime > Date.now()) {
+                const minutesLeft = Math.ceil((passwordLockoutTime - Date.now()) / 60000);
+                alert(`Too many failed attempts. Please try again in ${minutesLeft} minute(s).`);
+                return;
+            }
+            
+            currentAuth = section;
+            document.getElementById('passwordInput').value = '';
+            openModal('passwordModal');
+        }
+
+        function submitPassword(){
+            const pwd = document.getElementById('passwordInput').value;
+            
+            // Check if user is locked out
+            if (passwordLockoutTime > Date.now()) {
+                const minutesLeft = Math.ceil((passwordLockoutTime - Date.now()) / 60000);
+                alert(`Too many failed attempts. Please try again in ${minutesLeft} minute(s).`);
+                closeModal('passwordModal');
+                return;
+            }
+            
+            // Simple hash function for demonstration (use better algorithm in production)
+            const hash = btoa(encodeURIComponent(pwd));
+            
+            if (hash === adminPasswordHash) {
+                // Reset attempts on successful login
+                passwordAttempts = 0;
+                document.getElementById('passwordAttemptsWarning').style.display = 'none';
+                
+                closeModal('passwordModal');
+                if (currentAuth === 'admin') {
+                    document.getElementById('adminSettings').style.display='block';
+                }
+                if (currentAuth === 'finance') {
+                    document.getElementById('financialSummary').style.display='block';
+                    // Force update charts when finance section is opened
+                    updateFinancialSummary(true);
+                }
+            } else {
+                passwordAttempts++;
+                const attemptsLeft = maxPasswordAttempts - passwordAttempts;
+                
+                if (attemptsLeft > 0) {
+                    document.getElementById('passwordAttemptsWarning').textContent = 
+                        `Incorrect password. ${attemptsLeft} attempt(s) remaining.`;
+                    document.getElementById('passwordAttemptsWarning').style.display = 'block';
+                } else {
+                    // Lock user out for 15 minutes
+                    passwordLockoutTime = Date.now() + (15 * 60 * 1000);
+                    document.getElementById('passwordAttemptsWarning').textContent = 
+                        'Too many failed attempts. Please try again in 15 minutes.';
+                    document.getElementById('passwordAttemptsWarning').style.display = 'block';
+                    
+                    setTimeout(() => {
+                        closeModal('passwordModal');
+                    }, 2000);
+                }
+            }
+            document.getElementById('passwordInput').value = '';
+        }
+
+        // ---------------------------
+        // GST Functions
+        // ---------------------------
+        function toggleGstItem(itemId) {
+            const checkbox = document.getElementById(itemId);
+            const amountInput = document.getElementById(itemId + 'Amount');
+            
+            if (checkbox.checked) {
+                amountInput.disabled = false;
+                amountInput.style.opacity = '1';
+            } else {
+                amountInput.disabled = true;
+                amountInput.style.opacity = '0.6';
+                amountInput.value = '';
+            }
+            
+            updateGstCalculations();
+        }
+
+        function updateGstCalculations() {
+            // Update GST config object
+            gstConfig.callerFee.enabled = document.getElementById('gstCallerFee').checked;
+            gstConfig.callerFee.amount = parseFloat(document.getElementById('gstCallerFeeAmount').value) || 0;
+            
+            gstConfig.adminCharges.enabled = document.getElementById('gstAdminCharges').checked;
+            gstConfig.adminCharges.amount = parseFloat(document.getElementById('gstAdminChargesAmount').value) || 0;
+            
+            gstConfig.clubCommission.enabled = document.getElementById('gstClubCommission').checked;
+            gstConfig.clubCommission.amount = parseFloat(document.getElementById('gstClubCommissionAmount').value) || 0;
+            
+            gstConfig.sponsorship.enabled = document.getElementById('gstSponsorship').checked;
+            gstConfig.sponsorship.amount = parseFloat(document.getElementById('gstSponsorshipAmount').value) || 0;
+            
+            // Calculate total GST
+            let totalGst = 0;
+            let gstAppliedTo = [];
+            
+            if (gstConfig.callerFee.enabled && gstConfig.callerFee.amount > 0) {
+                const gst = gstConfig.callerFee.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Caller Fee (₹${gst.toFixed(2)})`);
+            }
+            
+            if (gstConfig.adminCharges.enabled && gstConfig.adminCharges.amount > 0) {
+                const gst = gstConfig.adminCharges.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Admin Charges (₹${gst.toFixed(2)})`);
+            }
+            
+            if (gstConfig.clubCommission.enabled && gstConfig.clubCommission.amount > 0) {
+                const gst = gstConfig.clubCommission.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Club Commission (₹${gst.toFixed(2)})`);
+            }
+            
+            if (gstConfig.sponsorship.enabled && gstConfig.sponsorship.amount > 0) {
+                const gst = gstConfig.sponsorship.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Sponsorship (₹${gst.toFixed(2)})`);
+            }
+            
+            // Update GST summary
+            document.getElementById('totalGstAmount').textContent = totalGst.toFixed(2);
+            document.getElementById('gstAppliedTo').textContent = gstAppliedTo.length > 0 ? gstAppliedTo.join(', ') : 'None selected';
+            
+            // Update financial summary if visible
+            if (document.getElementById('financialSummary').style.display !== 'none') {
+                updateFinancialSummary();
+            }
+            
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        function saveSettings(){
+            // Validate inputs
+            const regularRoundsInput = document.getElementById('regularRounds');
+            const bingoRoundsInput = document.getElementById('bingoRounds');
+            
+            if (!validateFinancialInput(regularRoundsInput.value, 0, 20)) {
+                showError('Please enter a valid number of regular rounds (0-20)', regularRoundsInput);
+                return;
+            }
+            
+            if (!validateFinancialInput(bingoRoundsInput.value, 0, 10)) {
+                showError('Please enter a valid number of bingo rounds (0-10)', bingoRoundsInput);
+                return;
+            }
+            
+            regularRounds = parseInt(regularRoundsInput.value) || 8;
+            bingoRounds = parseInt(bingoRoundsInput.value) || 2;
+
+            // Update GST calculations
+            updateGstCalculations();
+
+            // change admin password if provided
+            const newPwd = document.getElementById('adminPassword').value;
+            if (newPwd && newPwd.trim().length>0) {
+                // Simple hash for demonstration
+                adminPasswordHash = btoa(encodeURIComponent(newPwd));
+                alert('Admin password updated.');
+                document.getElementById('adminPassword').value = '';
+            }
+            
+            document.getElementById('adminSettings').style.display='none';
+            updateFinancialSummary();
+            renderRounds();
+            
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        // Input validation function
+        function validateFinancialInput(value, min, max) {
+            const numValue = parseInt(value);
+            if (isNaN(numValue)) return false;
+            if (numValue < min || numValue > max) return false;
+            return true;
+        }
+
+        // Error display function
+        function showError(message, inputElement = null) {
+            if (inputElement) {
+                inputElement.classList.add('input-error');
+                
+                // Create error message element if it doesn't exist
+                let errorElement = inputElement.nextElementSibling;
+                if (!errorElement || !errorElement.classList.contains('error')) {
+                    errorElement = document.createElement('div');
+                    errorElement.className = 'error';
+                    inputElement.parentNode.insertBefore(errorElement, inputElement.nextSibling);
+                }
+                
+                errorElement.textContent = message;
+                
+                // Remove error after 5 seconds
+                setTimeout(() => {
+                    inputElement.classList.remove('input-error');
+                    errorElement.textContent = '';
+                }, 5000);
+            } else {
+                alert(message);
+            }
+        }
+
+        // ---------------------------
+        // Suggested price algorithm
+        // ---------------------------
+        function calculateSuggestedPrice(){
+            try {
+                const totalPrizeMoneyInput = document.getElementById('totalPrizeMoney');
+                totalPrizeMoney = parseInt(totalPrizeMoneyInput.value) || 0;
+                
+                if (totalPrizeMoney <= 0) {
+                    throw new Error("Please enter a valid prize amount greater than zero");
+                }
+                
+                if (!validateFinancialInput(totalPrizeMoney, 1000, 1000000)) {
+                    throw new Error("Please enter a prize amount between ₹1000 and ₹1,000,000");
+                }
+                
+                // Use the provided formula: 0.00536 x A + 373
+                suggestedBookletPrice = Math.round(0.00536 * totalPrizeMoney + 373);
+                suggestedBooklets = Math.ceil(totalPrizeMoney / suggestedBookletPrice);
+                
+                document.getElementById('suggestedBookletPrice').value = suggestedBookletPrice;
+                document.getElementById('suggestedBooklets').value = suggestedBooklets;
+                
+                // Clear any previous errors
+                totalPrizeMoneyInput.classList.remove('input-error');
+                const errorElement = totalPrizeMoneyInput.nextElementSibling;
+                if (errorElement && errorElement.classList.contains('error')) {
+                    errorElement.textContent = '';
+                }
+                
+                // Save to localStorage
+                saveToLocalStorage();
+                
+            } catch (err) {
+                showError(err.message, document.getElementById('totalPrizeMoney'));
+            }
+        }
+
+        function acceptSuggestedPrice(){
+            document.getElementById('actualBookletPrice').value = suggestedBookletPrice;
+            actualBookletPrice = suggestedBookletPrice;
+            updateFinancialSummary();
+            
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        function rejectSuggestedPrice(){
+            currentOverride = { type:'booklet', inputId:'actualBookletPrice', suggested:suggestedBookletPrice, diffId:'', statusId:'', roundId:'' };
+            document.getElementById('overrideTitle').textContent = 'Override Booklet Price';
+            document.getElementById('overrideMessage').textContent = 'Please key in the override amount for the booklet price.';
+            openModal('overrideModal');
+        }
+
+        // ---------------------------
+        // Round rendering using distributionTemplate
+        // ---------------------------
+        function renderRounds(){
+            // regular rounds
+            const regularContainer = document.getElementById('regularRoundsContainer');
+            regularContainer.innerHTML = '';
+            // ensure totalPrizeMoney is numeric
+            totalPrizeMoney = totalPrizeMoney || (parseInt(document.getElementById('totalPrizeMoney').value) || 0);
+            const regularRoundPrize = regularRounds > 0 ? Math.floor(totalPrizeMoney * 0.8 / regularRounds) : 0;
+            for (let i=1; i<=regularRounds; i++){
+                const roundDiv = document.createElement('div');
+                // compute suggested distribution from template
+                const partTotal = Math.floor(regularRoundPrize * distributionTemplate.partTotalPct / 100);
+                const perPart = Math.floor(partTotal / (parseInt(document.getElementById('partGames').value || 2)));
+                const sheetTotal = Math.floor(regularRoundPrize * distributionTemplate.sheetTotalPct / 100);
+                const perSheet = Math.floor(sheetTotal / (parseInt(document.getElementById('sheetPrizes').value || 2)));
+                const house1 = Math.floor(regularRoundPrize * distributionTemplate.house1Pct / 100);
+                const house2 = Math.floor(regularRoundPrize * distributionTemplate.house2Pct / 100);
+                const house3 = Math.floor(regularRoundPrize * distributionTemplate.house3Pct / 100);
+                const totalRoundPrize = (perPart * 2) + (perSheet * 2) + house1 + house2 + house3;
+                roundDiv.innerHTML = `
+                    <button id="regularButton${i}" class="round-toggle" data-suggested-amount="${totalRoundPrize}" onclick="toggleRound('regular${i}')">Regular Round ${i} (Available Amount For Distribution: ₹${totalRoundPrize} | Actual Amount Distributed: ₹${totalRoundPrize})</button>
+                    <div id="regular${i}" style="display:none;">
+                        <table>
+                            <tr><th>Prize</th><th>Suggested (₹)</th><th>Actual (₹)</th><th>Difference (₹)</th><th>Status</th><th>Actions</th></tr>
+                            ${createPrizeRow('Part Game 1', perPart, 'regular', i, 'part1')}
+                            ${createPrizeRow('Part Game 2', perPart, 'regular', i, 'part2')}
+                            ${createPrizeRow('Sheet Prize 1', perSheet, 'regular', i, 'sheet1')}
+                            ${createPrizeRow('Sheet Prize 2', perSheet, 'regular', i, 'sheet2')}
+                            ${createPrizeRow('House 1', house1, 'regular', i, 'house1')}
+                            ${createPrizeRow('House 2', house2, 'regular', i, 'house2')}
+                            ${createPrizeRow('House 3', house3, 'regular', i, 'house3')}
+                        </table>
+                    </div>
+                `;
+                regularContainer.appendChild(roundDiv);
+            }
+
+            // bingo rounds
+            const bingoContainer = document.getElementById('bingoRoundsContainer');
+            bingoContainer.innerHTML = '';
+            const bingoRoundPrize = bingoRounds > 0 ? Math.floor(totalPrizeMoney * 0.2 / bingoRounds) : 0;
+            for (let i=1; i<=bingoRounds; i++){
+                const roundDiv = document.createElement('div');
+                // bingo rounds have only houses
+                const housesBingo = parseInt(document.getElementById('housesBingo').value || 4);
+                const housePrize = Math.floor(bingoRoundPrize / housesBingo);
+                const totalBingoPrize = housePrize * housesBingo;
+                roundDiv.innerHTML = `
+                    <button id="bingoButton${i}" class="round-toggle" data-suggested-amount="${totalBingoPrize}" onclick="toggleRound('bingo${i}')">Bingo Round ${i} (Available Amount For Distribution: ₹${totalBingoPrize} | Actual Amount Distributed: ₹${totalBingoPrize})</button>
+                    <div id="bingo${i}" style="display:none;">
+                        <table>
+                            <tr><th>Prize</th><th>Suggested (₹)</th><th>Actual (₹)</th><th>Difference (₹)</th><th>Status</th><th>Actions</th></tr>
+                            ${createPrizeRow('House 1', housePrize, 'bingo', i, 'house1')}
+                            ${createPrizeRow('House 2', housePrize, 'bingo', i, 'house2')}
+                            ${createPrizeRow('House 3', housePrize, 'bingo', i, 'house3')}
+                            ${housesBingo >= 4 ? createPrizeRow('House 4', housePrize, 'bingo', i, 'house4') : ''}
+                            ${housesBingo >= 5 ? createPrizeRow('House 5', housePrize, 'bingo', i, 'house5') : ''}
+                        </table>
+                    </div>
+                `;
+                bingoContainer.appendChild(roundDiv);
+            }
+        }
+
+        function createPrizeRow(label, suggested, roundType, roundNum, prizeType){
+            const id = `${roundType}${roundNum}_${prizeType}`;
+            return `
+                <tr>
+                    <td>${label}</td>
+                    <td>${suggested}</td>
+                    <td><input type="number" id="${id}_actual" value="${suggested}" min="0" onchange="updatePrize('${id}')"></td>
+                    <td id="${id}_diff">0</td>
+                    <td id="${id}_status">✅</td>
+                    <td><button onclick="overridePrize('${id}', ${suggested})">Override</button></td>
+                </tr>
+            `;
+        }
+
+        function toggleRound(id){ 
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function updatePrize(id){
+            const actualInput = document.getElementById(`${id}_actual`);
+            const diffEl = document.getElementById(`${id}_diff`);
+            const statusEl = document.getElementById(`${id}_status`);
+            const suggested = parseInt(actualInput.dataset.suggested) || parseInt(actualInput.defaultValue);
+            const actual = parseInt(actualInput.value) || 0;
+            const diff = actual - suggested;
+            diffEl.textContent = diff;
+            statusEl.innerHTML = diff === 0 ? '✅' : (diff > 0 ? '⚠️ Over' : '⚠️ Under');
+            updateFinancialSummary();
+            
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        function overridePrize(id, suggested){
+            currentOverride = { type:'prize', inputId:`${id}_actual`, suggested, diffId:`${id}_diff`, statusId:`${id}_status`, roundId:id };
+            document.getElementById('overrideTitle').textContent = 'Override Prize Amount';
+            document.getElementById('overrideMessage').textContent = 'Please key in the override amount for this prize.';
+            openModal('overrideModal');
+        }
+
+        function submitOverride(){
+            const overrideAmount = parseInt(document.getElementById('overrideAmount').value) || 0;
+            if (overrideAmount < 0) {
+                alert('Please enter a valid positive amount');
+                return;
+            }
+            document.getElementById(currentOverride.inputId).value = overrideAmount;
+            if (currentOverride.type === 'prize'){
+                const diff = overrideAmount - currentOverride.suggested;
+                document.getElementById(currentOverride.diffId).textContent = diff;
+                document.getElementById(currentOverride.statusId).innerHTML = diff === 0 ? '✅' : (diff > 0 ? '⚠️ Over' : '⚠️ Under');
+            }
+            closeModal('overrideModal');
+            updateFinancialSummary();
+            
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        function autoPopulateRounds(){
+            actualBookletsSold = parseInt(document.getElementById('actualBookletsSold').value) || 0;
+            renderRounds();
+            updateFinancialSummary();
+            
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        // ---------------------------
+        // Financial Summary & Charts
+        // ---------------------------
+        function updateFinancialSummary(forceChartsUpdate = false) {
+            // Only update charts if finance section is visible or forced
+            const financeVisible = document.getElementById('financialSummary').style.display === 'block';
+            
+            // Get current values
+            actualBookletPrice = parseInt(document.getElementById('actualBookletPrice').value) || 0;
+            actualBookletsSold = parseInt(document.getElementById('actualBookletsSold').value) || 0;
+            totalPrizeMoney = parseInt(document.getElementById('totalPrizeMoney').value) || 0;
+            
+            // Calculate revenue
+            const revenue = actualBookletPrice * actualBookletsSold;
+            document.getElementById('revenueCollected').textContent = revenue.toLocaleString();
+            document.getElementById('actualBooklets').textContent = actualBookletsSold.toLocaleString();
+            document.getElementById('bookletPrice').textContent = actualBookletPrice.toLocaleString();
+            document.getElementById('targetBookletPrice').textContent = suggestedBookletPrice.toLocaleString();
+            document.getElementById('actualBookletsCount').textContent = actualBookletsSold.toLocaleString();
+            document.getElementById('targetBooklets').textContent = suggestedBooklets.toLocaleString();
+            
+            // Calculate total distributed
+            let totalDistributed = 0;
+            // Regular rounds
+            for (let i=1; i<=regularRounds; i++){
+                for (const prize of ['part1','part2','sheet1','sheet2','house1','house2','house3']){
+                    const val = parseInt(document.getElementById(`regular${i}_${prize}_actual`).value) || 0;
+                    totalDistributed += val;
+                }
+            }
+            // Bingo rounds
+            for (let i=1; i<=bingoRounds; i++){
+                for (let h=1; h<=5; h++){
+                    const inputEl = document.getElementById(`bingo${i}_house${h}_actual`);
+                    if (inputEl) {
+                        const val = parseInt(inputEl.value) || 0;
+                        totalDistributed += val;
+                    }
+                }
+            }
+            document.getElementById('totalDistributed').textContent = totalDistributed.toLocaleString();
+            
+            // Calculate total GST
+            let totalGst = 0;
+            let gstAppliedTo = [];
+            
+            if (gstConfig.callerFee.enabled && gstConfig.callerFee.amount > 0) {
+                const gst = gstConfig.callerFee.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Caller Fee`);
+            }
+            
+            if (gstConfig.adminCharges.enabled && gstConfig.adminCharges.amount > 0) {
+                const gst = gstConfig.adminCharges.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Admin Charges`);
+            }
+            
+            if (gstConfig.clubCommission.enabled && gstConfig.clubCommission.amount > 0) {
+                const gst = gstConfig.clubCommission.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Club Commission`);
+            }
+            
+            if (gstConfig.sponsorship.enabled && gstConfig.sponsorship.amount > 0) {
+                const gst = gstConfig.sponsorship.amount * 0.18;
+                totalGst += gst;
+                gstAppliedTo.push(`Sponsorship`);
+            }
+            
+            document.getElementById('gstAmount').textContent = totalGst.toLocaleString();
+            document.getElementById('totalGstAmountDisplay').textContent = totalGst.toLocaleString();
+            document.getElementById('gstAppliedToDisplay').textContent = gstAppliedTo.length > 0 ? gstAppliedTo.join(', ') : 'None';
+            
+            // Calculate total expenses (prizes + GST applicable amounts + GST)
+            let totalExpenses = totalDistributed + totalGst;
+            
+            // Add the base amounts for GST-applicable items to expenses
+            if (gstConfig.callerFee.enabled) totalExpenses += gstConfig.callerFee.amount;
+            if (gstConfig.adminCharges.enabled) totalExpenses += gstConfig.adminCharges.amount;
+            if (gstConfig.clubCommission.enabled) totalExpenses += gstConfig.clubCommission.amount;
+            if (gstConfig.sponsorship.enabled) totalExpenses += gstConfig.sponsorship.amount;
+            
+            // Calculate gain/loss
+            const gainLoss = revenue - totalExpenses;
+            document.getElementById('netProfitLoss').textContent = gainLoss.toLocaleString();
+            
+            // Update financial summary table
+            document.getElementById('numRegularRounds').textContent = regularRounds;
+            document.getElementById('numBingoRounds').textContent = bingoRounds;
+            document.getElementById('totalRegularPrizes').textContent = totalDistributed.toLocaleString();
+            document.getElementById('totalBingoPrizes').textContent = '0'; // Simplified for demo
+            document.getElementById('regularGainLoss').textContent = (revenue - totalDistributed).toLocaleString();
+            document.getElementById('bingoGainLoss').textContent = '0'; // Simplified for demo
+            document.getElementById('decidedPrizeMoney').textContent = totalPrizeMoney.toLocaleString();
+            document.getElementById('expectedRevenue').textContent = (suggestedBookletPrice * suggestedBooklets).toLocaleString();
+            document.getElementById('actualRevenue').textContent = revenue.toLocaleString();
+            
+            // Update warnings
+            const warningsEl = document.getElementById('overallWarnings');
+            warningsEl.innerHTML = '';
+            
+            if (gainLoss < 0) {
+                warningsEl.innerHTML += `<div class="warning">⚠️ You are running at a loss of ₹${Math.abs(gainLoss).toLocaleString()}</div>`;
+            }
+            
+            if (actualBookletsSold < suggestedBooklets) {
+                warningsEl.innerHTML += `<div class="warning">⚠️ You have sold fewer booklets (${actualBookletsSold}) than the target (${suggestedBooklets})</div>`;
+            }
+            
+            if (actualBookletPrice < suggestedBookletPrice) {
+                warningsEl.innerHTML += `<div class="warning">⚠️ Your booklet price (₹${actualBookletPrice}) is lower than the suggested price (₹${suggestedBookletPrice})</div>`;
+            }
+            
+            // Update charts only if finance section is visible or forced
+            if (financeVisible || forceChartsUpdate) {
+                updateCharts(revenue, totalDistributed, gainLoss);
+            }
+        }
+
+        function updateCharts(revenue, totalDistributed, gainLoss) {
+            // Destroy existing charts if they exist
+            if (bookletsBarChart) {
+                bookletsBarChart.destroy();
+            }
+            if (revenueDonutChart) {
+                revenueDonutChart.destroy();
+            }
+            if (gainLossLineChart) {
+                gainLossLineChart.destroy();
+            }
+            
+            // Booklets Bar Chart
+            const bookletsCtx = document.getElementById('bookletsBar').getContext('2d');
+            bookletsBarChart = new Chart(bookletsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Booklets'],
+                    datasets: [
+                        {
+                            label: 'Sold',
+                            data: [actualBookletsSold],
+                            backgroundColor: '#4CAF50'
+                        },
+                        {
+                            label: 'Target',
+                            data: [suggestedBooklets],
+                            backgroundColor: '#FFC107'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Booklets: Sold vs Target'
+                        }
+                    }
+                }
+            });
+            
+            // Revenue Donut Chart
+            const revenueCtx = document.getElementById('revenueDonut').getContext('2d');
+            revenueDonutChart = new Chart(revenueCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Revenue', 'Distributed'],
+                    datasets: [{
+                        data: [revenue, totalDistributed],
+                        backgroundColor: ['#2196F3', '#4CAF50']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Revenue vs Distributed'
+                        }
+                    }
+                }
+            });
+            
+            // Gain/Loss Line Chart
+            const gainLossCtx = document.getElementById('gainLossLine').getContext('2d');
+            gainLossLineChart = new Chart(gainLossCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: regularRounds + bingoRounds}, (_, i) => `Round ${i+1}`),
+                    datasets: [{
+                        label: 'Gain/Loss per Round',
+                        data: Array(regularRounds + bingoRounds).fill(gainLoss / (regularRounds + bingoRounds)),
+                        borderColor: gainLoss >= 0 ? '#4CAF50' : '#F44336',
+                        backgroundColor: gainLoss >= 0 ? 'rgba(76, 175, 80, 0.2)' : 'rgba(244, 67, 54, 0.2)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Gain/Loss Trends Across Rounds'
+                        }
+                    }
+                }
+            });
+        }
+
+        function calcBreakEven(){
+            const price = parseInt(document.getElementById('beBookletPrice').value) || 0;
+            if (price <= 0) {
+                alert('Please enter a valid booklet price');
+                return;
+            }
+            const breakEven = Math.ceil(totalPrizeMoney / price);
+            document.getElementById('breakEvenResult').innerHTML = `You need to sell <strong>${breakEven}</strong> booklets at ₹${price} each to break even.`;
+        }
+
+        // ---------------------------
+        // Simulator
+        // ---------------------------
+        function runSimulation(){
+            const partPct = parseInt(document.getElementById('simPartPct').value) || 20;
+            const sheetPct = parseInt(document.getElementById('simSheetPct').value) || 20;
+            const house1 = parseInt(document.getElementById('simHouse1').value) || 30;
+            const house2 = parseInt(document.getElementById('simHouse2').value) || 18;
+            const house3 = parseInt(document.getElementById('simHouse3').value) || 12;
+            const totalPct = partPct + sheetPct + house1 + house2 + house3;
+            if (totalPct !== 100) {
+                alert(`Percentages must add up to 100%. Current total: ${totalPct}%`);
+                return;
+            }
+            const roundAmount = parseInt(document.getElementById('simRoundAmount').value) || 1000;
+            const partTotal = Math.floor(roundAmount * partPct / 100);
+            const perPart = Math.floor(partTotal / 2);
+            const sheetTotal = Math.floor(roundAmount * sheetPct / 100);
+            const perSheet = Math.floor(sheetTotal / 2);
+            const h1 = Math.floor(roundAmount * house1 / 100);
+            const h2 = Math.floor(roundAmount * house2 / 100);
+            const h3 = Math.floor(roundAmount * house3 / 100);
+            const totalDistributed = (perPart * 2) + (perSheet * 2) + h1 + h2 + h3;
+            const diff = roundAmount - totalDistributed;
+            document.getElementById('simResult').innerHTML = `
+                <table>
+                    <tr><th>Prize</th><th>Amount (₹)</th></tr>
+                    <tr><td>Part Games (each)</td><td>${perPart}</td></tr>
+                    <tr><td>Sheet Prizes (each)</td><td>${perSheet}</td></tr>
+                    <tr><td>House 1</td><td>${h1}</td></tr>
+                    <tr><td>House 2</td><td>${h2}</td></tr>
+                    <tr><td>House 3</td><td>${h3}</td></tr>
+                    <tr><td><strong>Total Distributed</strong></td><td><strong>${totalDistributed}</strong></td></tr>
+                    <tr><td><strong>Round Amount</strong></td><td><strong>${roundAmount}</strong></td></tr>
+                    <tr><td><strong>Difference</strong></td><td><strong>${diff}</strong></td></tr>
+                </table>
+                <div class="suggestion">${diff === 0 ? 'Perfect distribution!' : 'Consider adjusting amounts to minimize difference.'}</div>
+            `;
+        }
+
+        function applySimulation(){
+            const partPct = parseInt(document.getElementById('simPartPct').value) || 20;
+            const sheetPct = parseInt(document.getElementById('simSheetPct').value) || 20;
+            const house1 = parseInt(document.getElementById('simHouse1').value) || 30;
+            const house2 = parseInt(document.getElementById('simHouse2').value) || 18;
+            const house3 = parseInt(document.getElementById('simHouse3').value) || 12;
+            const totalPct = partPct + sheetPct + house1 + house2 + house3;
+            if (totalPct !== 100) {
+                alert(`Percentages must add up to 100%. Current total: ${totalPct}%`);
+                return;
+            }
+            // update the distribution template
+            distributionTemplate = {
+                partTotalPct: partPct,
+                sheetTotalPct: sheetPct,
+                house1Pct: house1,
+                house2Pct: house2,
+                house3Pct: house3
+            };
+            // re-render rounds with new template
+            renderRounds();
+            updateFinancialSummary();
+            alert('Applied the new distribution percentages to all regular rounds!');
+            closeModal('simulatorModal');
+            
+            // Save to localStorage
+            saveToLocalStorage();
+        }
+
+        // ---------------------------
+        // Export & Reset
+        // ---------------------------
+        function showExportOptions(){ openModal('exportModal'); }
+
+        function exportAsHTML(){
+            const data = `
+                <!DOCTYPE html>
+                <html>
+                <head><title>TambolaMaster Pro Report</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; }
+                    .warning { background-color: #FFF8E1; border: 1px solid #FFECB3; padding: 8px; margin: 10px 0; }
+                </style>
+                </head>
+                <body>
+                <h1>TambolaMaster Pro Report</h1>
+                <p>Generated on: ${new Date().toLocaleString()}</p>
+                ${document.getElementById('financialSummary').innerHTML}
+                </body>
+                </html>
+            `;
+            const blob = new Blob([data], {type: 'text/html'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'tambola_report.html';
+            a.click();
+            closeModal('exportModal');
+        }
+
+        function exportAsText(){
+            const financialSummary = document.getElementById('financialSummary');
+            const textData = `TambolaMaster Pro Report\nGenerated on: ${new Date().toLocaleString()}\n\n${financialSummary.textContent}`;
+            const blob = new Blob([textData], {type: 'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'tambola_report.txt';
+            a.click();
+            closeModal('exportModal');
+        }
+
+        function resetAll(){
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                localStorage.removeItem('tambolaData');
+                location.reload();
+            }
+        }
+
+        // ---------------------------
+        // Local Storage
+        // ---------------------------
+        function saveToLocalStorage(){
+            const data = {
+                regularRounds,
+                bingoRounds,
+                totalPrizeMoney,
+                suggestedBookletPrice,
+                suggestedBooklets,
+                actualBookletPrice,
+                actualBookletsSold,
+                gstConfig,
+                distributionTemplate,
+                adminPasswordHash,
+                darkMode: document.body.classList.contains('dark-mode')
+            };
+            localStorage.setItem('tambolaData', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage(){
+            const data = JSON.parse(localStorage.getItem('tambolaData'));
+            if (data) {
+                regularRounds = data.regularRounds || 8;
+                bingoRounds = data.bingoRounds || 2;
+                totalPrizeMoney = data.totalPrizeMoney || 0;
+                suggestedBookletPrice = data.suggestedBookletPrice || 0;
+                suggestedBooklets = data.suggestedBooklets || 0;
+                actualBookletPrice = data.actualBookletPrice || 0;
+                actualBookletsSold = data.actualBookletsSold || 0;
+                gstConfig = data.gstConfig || {
+                    callerFee: { enabled: false, amount: 0 },
+                    adminCharges: { enabled: false, amount: 0 },
+                    clubCommission: { enabled: false, amount: 0 },
+                    sponsorship: { enabled: false, amount: 0 }
+                };
+                distributionTemplate = data.distributionTemplate || {
+                    partTotalPct: 20,
+                    sheetTotalPct: 20,
+                    house1Pct: 30,
+                    house2Pct: 18,
+                    house3Pct: 12
+                };
+                adminPasswordHash = data.adminPasswordHash || 'dGFtYm9sYTEyMw==';
+                
+                // Update UI
+                document.getElementById('regularRounds').value = regularRounds;
+                document.getElementById('bingoRounds').value = bingoRounds;
+                document.getElementById('totalPrizeMoney').value = totalPrizeMoney;
+                document.getElementById('suggestedBookletPrice').value = suggestedBookletPrice;
+                document.getElementById('suggestedBooklets').value = suggestedBooklets;
+                document.getElementById('actualBookletPrice').value = actualBookletPrice;
+                document.getElementById('actualBookletsSold').value = actualBookletsSold;
+                
+                // Update GST configuration
+                document.getElementById('gstCallerFee').checked = gstConfig.callerFee.enabled;
+                document.getElementById('gstCallerFeeAmount').value = gstConfig.callerFee.amount;
+                toggleGstItem('gstCallerFee');
+                
+                document.getElementById('gstAdminCharges').checked = gstConfig.adminCharges.enabled;
+                document.getElementById('gstAdminChargesAmount').value = gstConfig.adminCharges.amount;
+                toggleGstItem('gstAdminCharges');
+                
+                document.getElementById('gstClubCommission').checked = gstConfig.clubCommission.enabled;
+                document.getElementById('gstClubCommissionAmount').value = gstConfig.clubCommission.amount;
+                toggleGstItem('gstClubCommission');
+                
+                document.getElementById('gstSponsorship').checked = gstConfig.sponsorship.enabled;
+                document.getElementById('gstSponsorshipAmount').value = gstConfig.sponsorship.amount;
+                toggleGstItem('gstSponsorship');
+                
+                // Apply dark mode if saved
+                if (data.darkMode) {
+                    document.body.classList.add('dark-mode');
+                }
+                
+                // Update GST calculations
+                updateGstCalculations();
+                
+                // Render rounds and update summary
+                renderRounds();
+                updateFinancialSummary();
+            }
+        }
+
+        // ---------------------------
+        // Initialize
+        // ---------------------------
+        window.onload = function(){
+            loadFromLocalStorage();
+            
+            // Check for logo in localStorage
+            const logoData = localStorage.getItem('eventLogo');
+            if (logoData) {
+                const logo = document.getElementById('eventLogo');
+                logo.src = logoData;
+                logo.style.display = 'block';
+            }
+            
+            // Show welcome modal on first visit
+            if (!localStorage.getItem('hasVisited')) {
+                openModal('welcomeModal');
+                localStorage.setItem('hasVisited', 'true');
+            }
+        };
+    </script>
+</body>
+</html>
